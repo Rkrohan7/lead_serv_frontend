@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadSarv</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define custom CSS variables for consistency with the original design */
+        :root {
+            --primary-color: #00a884;
+            --dark-bg: #111b21;
+            --medium-bg: #202c33;
+            --light-bg: #2a3942;
+            --text-primary: #e9edef;
+            --text-secondary: #8696a0;
+            --sent-message: #005c4b;
+            --received-message: #202c33;
+            --border-color: var(--light-bg);
+            --input-bg: var(--light-bg);
+        }
+
+        body.light {
+            --dark-bg: #f0f2f5;
+            --medium-bg: #ffffff;
+            --light-bg: #f8f9fa;
+            --text-primary: #111b21;
+            --text-secondary: #54656f;
+            --sent-message: #d9fdd3;
+            --received-message: #ffffff;
+            --border-color: #e9edef;
+            --input-bg: #ffffff;
+        }
+
+        /* Basic global styles to match the original feel */
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInPopup {
+            from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        
+        .animate-fadeInPopup {
+            animation: fadeInPopup 0.15s ease-out forwards;
+        }
+
+        /* New class to handle theme-aware background image */
+        .main-content-bg {
+            background-color: var(--dark-bg);
+            background-image: url('data:image/svg+xml,%3Csvg%20width=%27100%27%20height=%27100%27%20viewBox=%270%200%20100%20100%27%20xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cpath%20d=%27M11%2018c3.866%200%207-3.134%207-7s-3.134-7-7-7-7%203.134-7%207%203.134%207%207%207zm48%2025c3.866%200%207-3.134%207-7s-3.134-7-7-7-7%203.134-7%207%203.134%207%207%207zm-43-7c1.657%200%203-1.343%203-3s-1.343-3-3-3-3%201.343-3%203%201.343%203%203%203zm63%2031c1.657%200%203-1.343%203-3s-1.343-3-3-3-3%201.343-3%203%201.343%203%203%203zM34%2090c1.657%200%203-1.343%203-3s-1.343-3-3-3-3%201.343-3%203%201.343%203%203%203zm56-76c1.657%200%203-1.343%203-3s-1.343-3-3-3-3%201.343-3%203%201.343%203%203%203zM12%2086c2.21%200%204-1.79%204-4s-1.79-4-4-4-4%201.79-4%204%201.79%204%204%204zm28-65c2.21%200%204-1.79%204-4s-1.79-4-4-4-4%201.79-4%204%201.79%204%204%204zm23-11c2.76%200%205-2.24%205-5s-2.24-5-5-5-5%202.24-5%205%202.24%205%205%205zm-6%2060c2.21%200%204-1.79%204-4s-1.79-4-4-4-4%201.79-4%204%201.79%204%204%204zm29%2022c2.76%200%205-2.24%205-5s-2.24-5-5-5-5%202.24-5%205%202.24%205%205%205zM32%2063c2.76%200%205-2.24%205-5s-2.24-5-5-5-5%202.24-5%205%202.24%205%205%205zm57-13c2.76%200%205-2.24%205-5s-2.24-5-5-5-5%202.24-5%205%202.24%205%205%205zm-9-21c1.105%200%202-.895%202-2s-.895-2-2-2-2%20.895-2%202%20.895%202%202%202zM60%2091c1.105%200%202-.895%202-2s-.895-2-2-2-2%20.895-2%202%20.895%202%202%202zM35%2041c1.105%200%202-.895%202-2s-.895-2-2-2-2%20.895-2%202%20.895%202%202%202zM12%2060c1.105%200%202-.895%202-2s-.895-2-2-2-2%20.895-2%202%20.895%202%202%202z%27%20fill=%27%2312181d%27%20fill-opacity=%270.4%27%20fill-rule=%27evenodd%27/%3E%3C/svg%3E');
+        }
+        body.light .main-content-bg {
+            background-image: none;
+        }
+
+        /* --- Organization Chart Styles --- */
+        .org-chart-container {
+            width: 100%;
+            overflow-x: auto;
+            padding: 2rem;
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+        }
+        .org-chart {
+            display: inline-block; /* Changed from flex for scrolling */
+            min-width: 100%;
+        }
+        .org-tree, .org-tree ul {
+            display: flex; /* Changed back to flex for alignment */
+            justify-content: center;
+            list-style-type: none;
+            padding: 0;
+            position: relative;
+        }
+        .org-tree {
+            padding: 1em 0;
+        }
+        .org-tree ul {
+            padding-top: 40px; /* Increased spacing */
+        }
+        .org-tree li {
+            text-align: center;
+            list-style-type: none;
+            position: relative;
+            padding: 40px 10px 0 10px; /* Increased spacing */
+        }
+        /* Connector lines */
+        .org-tree li::before, .org-tree li::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 50%;
+            border-top: 2px solid #556672; /* Darker, more visible line */
+            width: 50%;
+            height: 40px;
+        }
+        .org-tree li::after {
+            right: auto;
+            left: 50%;
+            border-left: 2px solid #556672;
+        }
+        .org-tree li:only-child::after, .org-tree li:only-child::before {
+            display: none;
+        }
+        .org-tree li:only-child {
+            padding-top: 0;
+        }
+        .org-tree li:first-child::before, .org-tree li:last-child::after {
+            border: 0 none;
+        }
+        .org-tree li:last-child::before {
+            border-right: 2px solid #556672;
+            border-radius: 0 10px 0 0; /* Smoother radius */
+        }
+        .org-tree li:first-child::after {
+            border-radius: 10px 0 0 0; /* Smoother radius */
+        }
+        .org-tree ul ul::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            border-left: 2px solid #556672;
+            width: 0;
+            height: 40px;
+        }
+        .node-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px; /* Increased gap */
+            padding: 16px; /* Increased padding */
+            background-color: var(--medium-bg); /* Changed bg color */
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary-color); /* Role-based color bar */
+            border-radius: 12px; /* Smoother radius */
+            min-width: 180px; /* Wider card */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+            position: relative;
+            cursor: pointer;
+        }
+        .node-content[data-role="Admin"] { border-top-color: var(--primary-color); }
+        .node-content[data-role="Sales"] { border-top-color: #3b82f6; } /* Blue for Sales */
+        .node-content[data-role="User"] { border-top-color: #8696a0; } /* Gray for User */
+
+        .node-content:hover {
+            transform: translateY(-5px); /* More pronounced lift */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+        }
+        .node-details {
+            text-align: center;
+        }
+        .node-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem; /* Larger name */
+        }
+        .node-role {
+            font-size: 0.8rem; /* Slightly smaller role */
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        body.light .node-content {
+            background-color: #ffffff;
+            box-shadow: 0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px -1px rgba(0,0,0,0.1);
+        }
+        body.light .org-tree li::before, body.light .org-tree li::after, body.light .org-tree ul ul::before {
+            border-color: #d1d5db; /* Lighter gray for light mode lines */
+        }
+
+        /* Customize Tailwind's default theme to match design tokens */
+        @tailwind base;
+        @tailwind components;
+        @tailwind utilities;
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0",
+    "dexie": "https://aistudiocdn.com/dexie@^4.0.0",
+    "dexie-react-hooks": "https://aistudiocdn.com/dexie-react-hooks@^1.1.0",
+    "cors": "https://aistudiocdn.com/cors@^2.8.5",
+    "express": "https://aistudiocdn.com/express@^5.1.0",
+    "dotenv/": "https://aistudiocdn.com/dotenv@^17.2.3/",
+    "mysql2/": "https://aistudiocdn.com/mysql2@^3.15.3/",
+    "mysql2": "https://aistudiocdn.com/mysql2@^3.15.3"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-[var(--dark-bg)] text-[var(--text-primary)] h-screen flex justify-center items-center">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
